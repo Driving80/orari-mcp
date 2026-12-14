@@ -38,4 +38,6 @@ export interface Ambiente {
   GOOGLE_MAPS_KEY: string; GITHUB_CLIENT_ID: string; GITHUB_CLIENT_SECRET: string;
   GITHUB_ID_AMMESSI: string; COOKIE_ENCRYPTION_KEY: string;
   OAUTH_KV: KVNamespace; MCP_OBJECT: DurableObjectNamespace;
+  CONTATORI: DurableObjectNamespace;
+  [chiave: `CHIAVE_MACCHINA_${string}`]: string | undefined;
 }

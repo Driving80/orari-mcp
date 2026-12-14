@@ -131,10 +131,22 @@ describe('cercaPercorsoAuto', () => {
   it.each([
     [429, ['Servizio orari al limite per oggi']],
     [403, ['Servizio orari: Google Routes ha risposto HTTP 403']],
-    [500, []],
+    [500, ['Servizio orari non disponibile']],
   ])('HTTP %i da Google', async (status, avvisi) => {
     const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, finto({ status }).fetchFn, ADESSO);
     expect(r.avvisi).toEqual(avvisi);
     expect(r.percorsi).toEqual([]);
+  });
+
+  it('errore del server di Google: servizio non disponibile, non "nessun percorso"', async () => {
+    const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, finto({ status: 500 }).fetchFn, ADESSO);
+    expect(r.testo).toContain('Servizio orari non disponibile');
+    expect(r.testo).not.toContain('Nessun percorso in auto trovato.');
+  });
+
+  it('zero percorsi da Google: nessun percorso trovato', async () => {
+    const f = (async () => json({})) as unknown as Fetch;
+    const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, f, ADESSO);
+    expect(r.testo).toContain('Nessun percorso in auto trovato.');
   });
 });

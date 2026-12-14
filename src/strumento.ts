@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { Richiesta, RispostaOrari } from './tipi';
 
-const luogo = z.union([z.object({ lat: z.number(), lon: z.number() }), z.string().trim().min(1)]);
-const dataOra = z.iso.datetime({ offset: true });
+export const luogo = z.union([z.object({ lat: z.number(), lon: z.number() }), z.string().trim().min(1)]);
+export const dataOra = z.iso.datetime({ offset: true });
 
 export const schemaItinerari = z.object({
   origine: luogo,

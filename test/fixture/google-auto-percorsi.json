@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "duration": "2280s",
+      "staticDuration": "1740s",
+      "distanceMeters": 23456,
+      "description": "Via Inventata",
+      "routeLabels": [
+        "DEFAULT_ROUTE"
+      ],
+      "warnings": [
+        "Avviso di prova"
+      ],
+      "travelAdvisory": {
+        "tollInfo": {
+          "estimatedPrice": [
+            {
+              "currencyCode": "EUR",
+              "units": "3",
+              "nanos": 500000000
+            }
+          ]
+        }
+      },
+      "legs": [
+        {
+          "endLocation": {
+            "latLng": {
+              "latitude": 45.1,
+              "longitude": 9.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "duration": "2400s",
+      "staticDuration": "2460s",
+      "distanceMeters": 21000,
+      "legs": [
+        {
+          "endLocation": {
+            "latLng": {
+              "latitude": 45.1,
+              "longitude": 9.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "duration": "2700s",
+      "staticDuration": "2700s",
+      "distanceMeters": 30049,
+      "travelAdvisory": {
+        "tollInfo": {}
+      }
+    },
+    {
+      "duration": "3000s",
+      "staticDuration": "3000s",
+      "distanceMeters": 40000
+    }
+  ]
+}

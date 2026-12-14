@@ -45,7 +45,7 @@ afterEach(() => { log.mockRestore(); });
 
 describe('cercaPercorsoAuto', () => {
   it('destinazione in coordinate nella ZTL: avviso, niente Transitous né vignetta', async () => {
-    const f = finto({ routes: [percorso({ warnings: ['Questo percorso include pedaggi.'] }), percorso()] });
+    const f = finto({ routes: [percorso({ warnings: ['Questo percorso include pedaggi.', 'Questo percorso prevede un tratto in autostrada.'] }), percorso()] });
     const t = tetto();
     const r = await cercaPercorsoAuto(richiesta(), env, t.consuma, f.fetchFn, ADESSO);
     expect(r.avvisi).toEqual([ZTL]);
@@ -142,6 +142,44 @@ describe('cercaPercorsoAuto', () => {
     const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, finto({ status: 500 }).fetchFn, ADESSO);
     expect(r.testo).toContain('Servizio orari non disponibile');
     expect(r.testo).not.toContain('Nessun percorso in auto trovato.');
+  });
+
+  const PEDAGGIO = 'Il percorso prevede il pagamento di pedaggi.';
+  const AUTOSTRADA = 'Questo percorso prevede un tratto in autostrada.';
+  const A_PAGAMENTO = 'Il percorso entra in una zona a pagamento o a traffico limitato: controlla permessi e orari.';
+  const MARE = { lat: 42.5, lon: 10 };
+
+  it('pedaggio e autostrada: pedaggio vero', async () => {
+    const f = finto({ routes: [percorso({ warnings: [PEDAGGIO, AUTOSTRADA] })] });
+    const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, f.fetchFn, ADESSO);
+    expect(r.percorsi[0]!.pedaggio?.presente).toBe(true);
+    expect(r.testo).toContain("C'è un pedaggio.");
+    expect(r.avvisi).not.toContain(A_PAGAMENTO);
+  });
+
+  it('solo avviso pedaggio fuori dalle ZTL note: zona a pagamento, prima degli avvisi dei tetti', async () => {
+    const f = finto({ routes: [percorso({ warnings: [PEDAGGIO] })] });
+    const r = await cercaPercorsoAuto(
+      richiesta({ destinazione: MARE, confronta_partenze: true }), env, tetto({ routes_pro: 1 }).consuma, f.fetchFn, ADESSO);
+    expect(r.percorsi[0]!.pedaggio?.presente).toBe(false);
+    expect(r.testo).not.toContain("C'è un pedaggio.");
+    expect(r.testo).toContain(A_PAGAMENTO);
+    expect(r.avvisi).toEqual([A_PAGAMENTO, 'Confronto delle partenze non disponibile oggi.']);
+    expect(r.attribuzione).toBe('Dati: Google Maps');
+  });
+
+  it('solo avviso pedaggio con ZTL nota: basta l\'avviso ZTL', async () => {
+    const f = finto({ routes: [percorso({ warnings: [PEDAGGIO] })] });
+    const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, f.fetchFn, ADESSO);
+    expect(r.avvisi).toEqual([ZTL]);
+    expect(r.testo).not.toContain("C'è un pedaggio.");
+  });
+
+  it('pedaggio solo nell\'alternativa: la sua riga lo dice', async () => {
+    const f = finto({ routes: [percorso(), percorso({ warnings: [PEDAGGIO, AUTOSTRADA] })] });
+    const r = await cercaPercorsoAuto(richiesta(), env, tetto().consuma, f.fetchFn, ADESSO);
+    expect(r.percorsi.map((p) => p.pedaggio?.presente)).toEqual([false, true]);
+    expect(r.testo).toContain(', con pedaggio');
   });
 
   it('zero percorsi da Google: nessun percorso trovato', async () => {

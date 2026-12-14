@@ -1,0 +1,24 @@
+[
+  {
+    "type": "PLACE",
+    "name": "Széchenyi fürdő",
+    "id": "sintetico-poi",
+    "lat": 47.5186,
+    "lon": 19.081,
+    "tz": "Europe/Budapest",
+    "tokens": [
+      [
+        0,
+        15
+      ]
+    ],
+    "areas": [
+      {
+        "name": "Budapest",
+        "adminLevel": 8,
+        "matched": true
+      }
+    ],
+    "score": 1
+  }
+]

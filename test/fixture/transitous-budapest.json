@@ -1,0 +1,141 @@
+{
+  "requestParameters": {},
+  "debugOutput": {},
+  "from": {
+    "name": "START",
+    "lat": 47.5039,
+    "lon": 19.0551,
+    "tz": "Europe/Budapest"
+  },
+  "to": {
+    "name": "END",
+    "lat": 47.5186,
+    "lon": 19.081,
+    "tz": "Europe/Budapest"
+  },
+  "direct": [],
+  "itineraries": [
+    {
+      "duration": 840,
+      "startTime": "2026-12-15T13:32:00Z",
+      "endTime": "2026-12-15T13:46:00Z",
+      "transfers": 0,
+      "id": "sintetico-1",
+      "legs": [
+        {
+          "mode": "WALK",
+          "from": {
+            "name": "START",
+            "lat": 47.5039,
+            "lon": 19.0551,
+            "tz": "Europe/Budapest"
+          },
+          "to": {
+            "name": "Bajcsy-Zsilinszky út",
+            "lat": 47.5005,
+            "lon": 19.0546,
+            "tz": "Europe/Budapest"
+          },
+          "duration": 120,
+          "startTime": "2026-12-15T13:32:00Z",
+          "endTime": "2026-12-15T13:34:00Z",
+          "scheduledStartTime": "2026-12-15T13:32:00Z",
+          "scheduledEndTime": "2026-12-15T13:34:00Z",
+          "realTime": false,
+          "scheduled": true,
+          "distance": 120,
+          "legGeometry": {
+            "points": "",
+            "precision": 7,
+            "length": 0
+          }
+        },
+        {
+          "mode": "SUBWAY",
+          "from": {
+            "name": "Bajcsy-Zsilinszky út",
+            "lat": 47.5005,
+            "lon": 19.0546,
+            "tz": "Europe/Budapest"
+          },
+          "to": {
+            "name": "Széchenyi fürdő",
+            "lat": 47.5183,
+            "lon": 19.0802,
+            "tz": "Europe/Budapest"
+          },
+          "duration": 600,
+          "startTime": "2026-12-15T13:34:00Z",
+          "endTime": "2026-12-15T13:44:00Z",
+          "scheduledStartTime": "2026-12-15T13:32:00Z",
+          "scheduledEndTime": "2026-12-15T13:42:00Z",
+          "realTime": true,
+          "scheduled": true,
+          "routeShortName": "M1",
+          "headsign": "Mexikói út",
+          "intermediateStops": [
+            {
+              "name": "Opera",
+              "lat": 47.502,
+              "lon": 19.058,
+              "tz": "Europe/Budapest"
+            },
+            {
+              "name": "Oktogon",
+              "lat": 47.506,
+              "lon": 19.063,
+              "tz": "Europe/Budapest"
+            },
+            {
+              "name": "Vörösmarty utca",
+              "lat": 47.510000000000005,
+              "lon": 19.068,
+              "tz": "Europe/Budapest"
+            },
+            {
+              "name": "Hősök tere",
+              "lat": 47.514,
+              "lon": 19.073,
+              "tz": "Europe/Budapest"
+            }
+          ],
+          "legGeometry": {
+            "points": "",
+            "precision": 7,
+            "length": 0
+          }
+        },
+        {
+          "mode": "WALK",
+          "from": {
+            "name": "Széchenyi fürdő",
+            "lat": 47.5183,
+            "lon": 19.0802,
+            "tz": "Europe/Budapest"
+          },
+          "to": {
+            "name": "END",
+            "lat": 47.5186,
+            "lon": 19.081,
+            "tz": "Europe/Budapest"
+          },
+          "duration": 120,
+          "startTime": "2026-12-15T13:44:00Z",
+          "endTime": "2026-12-15T13:46:00Z",
+          "scheduledStartTime": "2026-12-15T13:44:00Z",
+          "scheduledEndTime": "2026-12-15T13:46:00Z",
+          "realTime": false,
+          "scheduled": true,
+          "distance": 80,
+          "legGeometry": {
+            "points": "",
+            "precision": 7,
+            "length": 0
+          }
+        }
+      ]
+    }
+  ],
+  "previousPageCursor": "",
+  "nextPageCursor": ""
+}

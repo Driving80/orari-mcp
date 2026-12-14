@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { version } from '../package.json';
 import { cercaItinerari } from '../src/orari';
 import type { Richiesta } from '../src/tipi';
 import google from './fixture/google-budapest.json';
@@ -112,7 +113,7 @@ describe('cercaItinerari', () => {
     const risposta = await cerca(fetchFn, { fonte: 'transitous' });
     expect(risposta.fonte).toBe('transitous');
     expect(chiamate.every((c) => c.url.includes('transitous'))).toBe(true);
-    expect(new Headers(chiamate[0].init?.headers).get('User-Agent')).toBe('orari-mcp/0.1.0 (+https://drivingtech.it)');
+    expect(new Headers(chiamate[0].init?.headers).get('User-Agent')).toBe(`orari-mcp/${version} (+https://drivingtech.it)`);
   });
 
   it('destinazione lontana: primo avviso e prima riga del testo', async () => {

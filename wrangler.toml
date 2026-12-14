@@ -12,6 +12,14 @@ class_name = "OrariMCP"
 tag = "v1"
 new_sqlite_classes = ["OrariMCP"]
 
+[[durable_objects.bindings]]
+name = "CONTATORI"
+class_name = "Contatori"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Contatori"]
+
 [[kv_namespaces]]
 binding = "OAUTH_KV"
 id = "92cdf0e31aca4b60834b401b59c16b1a"

@@ -24,6 +24,10 @@ export function attribuzioneAuto(ztl: boolean): string {
   return ztl ? 'Dati: Google Maps · ZTL: © OpenStreetMap' : 'Dati: Google Maps';
 }
 
+// «1 minuto» e «un'ora…» vogliono il verbo al singolare.
+const singolare = (min: number) => min === 1 || (min >= 60 && min < 120);
+const ciVuole = (min: number) => (singolare(min) ? 'ci vuole' : 'ci vogliono');
+
 function rigaPedaggio({ pedaggio }: PercorsoAuto): string | null {
   if (!pedaggio?.presente) return null;
   const { prezzo } = pedaggio;
@@ -39,7 +43,7 @@ function rigaAlternativa(p: PercorsoAuto, q: PercorsoAuto): string | null {
   const strada = q.descrizione ? `Passando da ${q.descrizione}` : "Da un'altra strada";
   const tempo = diff === 0
     ? 'ci vuole lo stesso tempo'
-    : `sono ${durataParlata(Math.abs(diff))} in ${diff > 0 ? 'più' : 'meno'}`;
+    : `${singolare(Math.abs(diff)) ? 'è' : 'sono'} ${durataParlata(Math.abs(diff))} in ${diff > 0 ? 'più' : 'meno'}`;
   const pedaggio = cambiaPedaggio ? (q.pedaggio?.presente ? ', con pedaggio' : ', senza pedaggio') : '';
   return `${strada} ${tempo}${pedaggio}.`;
 }
@@ -56,7 +60,7 @@ export function formattaAuto(r: Omit<RispostaAuto, 'testo'>): string {
   if (p) {
     const via = p.descrizione ? ` passando da ${p.descrizione}` : '';
     const quando = r.orario_futuro ? 'previsto' : 'col traffico di ora';
-    righe.push(`Ci vogliono ${durataParlata(p.durata_min)}${via}, ${quando}.`);
+    righe.push(`${singolare(p.durata_min) ? 'Ci vuole' : 'Ci vogliono'} ${durataParlata(p.durata_min)}${via}, ${quando}.`);
     if (p.ritardo_min >= SOGLIA_RITARDO_MIN) righe.push(`Il traffico aggiunge ${durataParlata(p.ritardo_min)}.`);
     righe.push(...r.avvisi);
     const pedaggio = rigaPedaggio(p);
@@ -68,7 +72,7 @@ export function formattaAuto(r: Omit<RispostaAuto, 'testo'>): string {
     if (a) {
       const arrivo = a.arrivo_iso.slice(11, 16);
       righe.push(a.subito
-        ? `Per arrivare alle ${arrivo} devi partire subito: ci vogliono ${durataParlata(a.durata_min)}.`
+        ? `Per arrivare alle ${arrivo} devi partire subito: ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}.`
         : `Per arrivare alle ${arrivo} parti entro le ${a.partenza_iso.slice(11, 16)}.`);
     }
   } else {

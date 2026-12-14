@@ -48,6 +48,7 @@ export async function cercaPercorsoAuto(
   if (!esito.ok) {
     if (esito.motivo === 'quota') risposta.avvisi.push(AL_LIMITE);
     if (esito.motivo === 'configurazione') risposta.avvisi.push(`Servizio orari: ${esito.dettaglio}`);
+    if (esito.motivo === 'server' || esito.motivo === 'tempo') risposta.avvisi.push('Servizio orari non disponibile');
     return componi();
   }
 

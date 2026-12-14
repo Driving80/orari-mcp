@@ -1,0 +1,23 @@
+name = "orari-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-08"
+compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "orari.drivingtech.it", custom_domain = true }]
+
+[[durable_objects.bindings]]
+name = "MCP_OBJECT"
+class_name = "OrariMCP"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrariMCP"]
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "DA_IMPOSTARE"
+
+[vars]
+GITHUB_ID_AMMESSI = ""
+
+[observability]
+enabled = true

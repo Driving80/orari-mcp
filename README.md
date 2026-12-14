@@ -5,3 +5,11 @@ Google Routes API come fonte principale, [Transitous](https://transitous.org) co
 Dati Transitous: [transitous.org/sources](https://transitous.org/sources/).
 
 Licenza MIT.
+
+## Sviluppo
+
+```sh
+npm install
+npm test
+npm run tipi
+```

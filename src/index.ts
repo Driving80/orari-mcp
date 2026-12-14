@@ -1,8 +1,10 @@
 import { OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { GitHubHandler } from './accesso';
+import { opzioniAccesso } from './accesso-opzioni';
+import { Contatori } from './contatori-do';
 import { OrariMCP } from './server';
 
-export { OrariMCP };
+export { OrariMCP, Contatori };
 
 export default new OAuthProvider({
   apiRoute: '/mcp',
@@ -16,4 +18,5 @@ export default new OAuthProvider({
     resource: 'https://orari.drivingtech.it/mcp',
     authorization_servers: ['https://orari.drivingtech.it'],
   },
+  ...opzioniAccesso,
 });

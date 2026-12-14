@@ -70,11 +70,12 @@ OpenCode (`opencode.json`; nelle versioni con la chiave `mcp.servers` la voce va
 
 Contati per giorno UTC in un Durable Object, per limitare la spesa verso Google.
 
-| fascia | richieste al giorno | quando |
+| fascia | richieste al giorno | cosa conta |
 |---|---|---|
-| `routes_enterprise` | 30 | percorso in auto con il calcolo dei pedaggi |
-| `routes_pro` | 150 | percorso in auto senza pedaggi |
-| `places` | 100 | parcheggi |
+| `routes_pro` | 150 | 1 per percorso in auto, più 4 per il confronto delle partenze e 2 per l'orario di arrivo |
+| `places` | 100 | 2 per i parcheggi vicino a un luogo scritto, 1 vicino a coordinate |
+
+Il pedaggio viene dagli avvisi di Google sul percorso: si dice se c'è, non quanto costa (in Italia Google non dà il prezzo). La fascia `routes_enterprise` resta nel contratto ma non si usa.
 
 ## Estratto ZTL
 

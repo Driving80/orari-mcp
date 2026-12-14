@@ -1,10 +1,90 @@
 # orari-mcp
 
-Server MCP remoto (Cloudflare Worker) che restituisce itinerari coi mezzi pubblici, con linee, fermate e orari:
-Google Routes API come fonte principale, [Transitous](https://transitous.org) come riserva.
+Server MCP remoto (Cloudflare Worker) per muoversi: percorsi coi mezzi pubblici, percorsi in auto e parcheggi.
+
+Endpoint: `https://orari.drivingtech.it/mcp`
+
+## Strumenti
+
+| strumento | cosa dà | fonte |
+|---|---|---|
+| `itinerari` | itinerari coi mezzi pubblici, con linee, fermate e orari | Google Routes API, riserva [Transitous](https://transitous.org) |
+| `percorso_auto` | percorso in auto col traffico, confronto fra percorsi, pedaggi, avvisi ZTL | Google Routes API |
+| `parcheggi` | parcheggi vicino a un luogo, con distanza e indirizzo | Google Places API |
+
+In Claude Code, col plugin `viaggi`, gli ultimi due si chiamano `mcp__plugin_viaggi_orari__percorso_auto` e
+`mcp__plugin_viaggi_orari__parcheggi`.
+
 Dati Transitous: [transitous.org/sources](https://transitous.org/sources/).
 
-Licenza MIT.
+## Accesso
+
+I client MCP entrano con OAuth (login GitHub, solo gli account ammessi). Il rinnovo scade dopo 90 giorni di inattività.
+
+Gli harness di casa, che non aprono un browser, usano una **chiave macchina**:
+
+```sh
+scripts/nuova-chiave-macchina.sh kitt
+```
+
+Lo script carica la chiave come secret `CHIAVE_MACCHINA_KITT` del Worker e salva l'header in
+`~/.pi-secrets-vault/orari-mcp/kitt.header`, senza stamparla. Una chiave per client. Per revocarla:
+`npx wrangler secret delete CHIAVE_MACCHINA_KITT`.
+
+## Configurazione degli harness
+
+La chiave è il valore dopo `Bearer ` nel file `.header`. Nei casi sotto sta nella variabile d'ambiente
+`ORARI_MCP_CHIAVE`, mai nei file di configurazione.
+
+Claude Code (con OAuth basta omettere `--header`; con la chiave, l'header finisce nella configurazione locale):
+
+```sh
+claude mcp add --transport http orari https://orari.drivingtech.it/mcp \
+  --header "$(cat ~/.pi-secrets-vault/orari-mcp/kitt.header)"
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.orari]
+url = "https://orari.drivingtech.it/mcp"
+bearer_token_env_var = "ORARI_MCP_CHIAVE"
+```
+
+OpenCode (`opencode.json`; nelle versioni con la chiave `mcp.servers` la voce va lì dentro):
+
+```json
+{
+  "mcp": {
+    "orari": {
+      "type": "remote",
+      "url": "https://orari.drivingtech.it/mcp",
+      "oauth": false,
+      "headers": { "Authorization": "Bearer {env:ORARI_MCP_CHIAVE}" }
+    }
+  }
+}
+```
+
+## Tetti giornalieri
+
+Contati per giorno UTC in un Durable Object, per limitare la spesa verso Google.
+
+| fascia | richieste al giorno | quando |
+|---|---|---|
+| `routes_enterprise` | 30 | percorso in auto con il calcolo dei pedaggi |
+| `routes_pro` | 150 | percorso in auto senza pedaggi |
+| `places` | 100 | parcheggi |
+
+## Estratto ZTL
+
+`src/avvisi/ztl-italia.json` è un estratto delle zone a traffico limitato italiane di OpenStreetMap,
+© OpenStreetMap contributors, licenza [ODbL](https://opendatacommons.org/licenses/odbl/)
+(vedi `src/avvisi/ztl-italia.LICENSE.md`). Si rigenera con:
+
+```sh
+node scripts/aggiorna-ztl.mjs
+```
 
 ## Sviluppo
 
@@ -13,3 +93,5 @@ npm install
 npm test
 npm run tipi
 ```
+
+Codice con licenza MIT.

@@ -58,6 +58,13 @@ describe('formatta', () => {
       'Nessun mezzo trovato verso la destinazione.\nPercorso: ' + link);
   });
 
+  it('avviso senza itinerari', () => {
+    const testo = formatta(risposta({ itinerari: [], avvisi: ['Servizio orari al limite per oggi'] }));
+    expect(testo.split('\n')[0]).toBe('Servizio orari al limite per oggi');
+    expect(testo).not.toContain('Nessun mezzo trovato');
+    expect(testo).toContain('Percorso: ');
+  });
+
   it('avviso in testa', () => {
     const righe = formatta(risposta({ avvisi: ['Primo.', 'Secondo.'] })).split('\n');
     expect(righe.slice(0, 2)).toEqual(['Primo.', 'Secondo.']);

@@ -28,7 +28,7 @@ export function formatta(r: Omit<RispostaOrari, 'testo'>): string {
     righe.push(primaRiga(primo));
     if (altri.length > 0) righe.push(`Alternative: ${altri.map(alternativa).join('; ')}`);
     if (r.destinazione) righe.push(`Verso: ${r.destinazione.nome}`);
-  } else {
+  } else if (r.avvisi.length === 0) {
     righe.push(`Nessun mezzo trovato verso ${r.destinazione?.nome ?? 'la destinazione'}.`);
   }
   righe.push(`Percorso: ${r.link_maps}`);

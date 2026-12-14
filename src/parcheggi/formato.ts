@@ -1,6 +1,6 @@
 import type { Parcheggio, RispostaParcheggi } from '../auto/tipi';
 
-const GIA_PARCHEGGIO = /^(parcheggio|parking|garage|autorimessa)/i;
+const GIA_PARCHEGGIO = /\b(parcheggio|parcheggi|parking|garage|autorimessa)\b/i;
 
 const distanza = (m: number): string =>
   m < 1000 ? `${m} metri` : `${(Math.round(m / 100) / 10).toFixed(1).replace('.', ',')} km`;

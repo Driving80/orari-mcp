@@ -22,6 +22,19 @@ describe('formattaParcheggi', () => {
     ].join('\n'));
   });
 
+  it.each([
+    ['Parlamento Parcheggio', 'Parlamento Parcheggio'],
+    ['Parcheggi Termini', 'Parcheggi Termini'],
+    ['Parking Via Giulia', 'Parking Via Giulia'],
+    ['Garage Navona', 'Garage Navona'],
+    ['Autorimessa Ludovisi', 'Autorimessa Ludovisi'],
+    ['Saba Piazza Cavour', 'Parcheggio Saba Piazza Cavour'],
+    ['Parkingsharing Roma', 'Parcheggio Parkingsharing Roma'],
+  ])('il nome %s diventa %s', (nome, atteso) => {
+    const testo = formattaParcheggi({ parcheggi: [p(nome, 50)], avvisi: [], attribuzione: '' });
+    expect(testo.split(', a ')[0]).toBe(atteso);
+  });
+
   it('nessun parcheggio', () => {
     expect(formattaParcheggi({ parcheggi: [], avvisi: [], attribuzione: 'Dati: Google Maps' }))
       .toBe('Nessun parcheggio trovato qui vicino.\nDati: Google Maps');

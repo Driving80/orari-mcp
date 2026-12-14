@@ -12,7 +12,7 @@ const json = (j: unknown) => new Response(JSON.stringify(j), { status: 200 });
 const fine = (lat: number, lon: number) => [{ endLocation: { latLng: { latitude: lat, longitude: lon } } }];
 const routes = (lat: number, lon: number, pedaggio = true) => ({ routes: [
   { duration: '2280s', staticDuration: '1740s', distanceMeters: 31000, description: 'A1', legs: fine(lat, lon),
-    warnings: pedaggio ? ['Il percorso prevede il pagamento di pedaggi.'] : [] },
+    warnings: pedaggio ? ['Il percorso prevede il pagamento di pedaggi.', 'Questo percorso prevede un tratto in autostrada.'] : [] },
 ] });
 
 function rete(googleRoutes: unknown, geocode: unknown, places: unknown[] = []) {

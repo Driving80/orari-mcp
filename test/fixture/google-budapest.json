@@ -1,0 +1,196 @@
+{
+  "routes": [
+    {
+      "duration": "960s",
+      "legs": [
+        {
+          "endLocation": {
+            "latLng": {
+              "latitude": 47.5186,
+              "longitude": 19.081
+            }
+          },
+          "steps": [
+            {
+              "travelMode": "WALK",
+              "distanceMeters": 120,
+              "staticDuration": "120s"
+            },
+            {
+              "travelMode": "TRANSIT",
+              "distanceMeters": 3000,
+              "staticDuration": "720s",
+              "transitDetails": {
+                "stopDetails": {
+                  "departureStop": {
+                    "name": "Bajcsy-Zsilinszky út"
+                  },
+                  "arrivalStop": {
+                    "name": "Széchenyi fürdő"
+                  },
+                  "departureTime": "2026-12-15T13:32:00Z",
+                  "arrivalTime": "2026-12-15T13:44:00Z"
+                },
+                "localizedValues": {
+                  "departureTime": {
+                    "time": {
+                      "text": "14:32"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  },
+                  "arrivalTime": {
+                    "time": {
+                      "text": "14:44"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  }
+                },
+                "headsign": "Mexikói út",
+                "headway": "300s",
+                "transitLine": {
+                  "name": "M1",
+                  "nameShort": "M1",
+                  "vehicle": {
+                    "type": "SUBWAY"
+                  }
+                },
+                "stopCount": 5
+              }
+            },
+            {
+              "travelMode": "WALK",
+              "distanceMeters": 80,
+              "staticDuration": "120s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": "1140s",
+      "legs": [
+        {
+          "endLocation": {
+            "latLng": {
+              "latitude": 47.5186,
+              "longitude": 19.081
+            }
+          },
+          "steps": [
+            {
+              "travelMode": "WALK",
+              "distanceMeters": 200,
+              "staticDuration": "180s"
+            },
+            {
+              "travelMode": "TRANSIT",
+              "distanceMeters": 3000,
+              "staticDuration": "720s",
+              "transitDetails": {
+                "stopDetails": {
+                  "departureStop": {
+                    "name": "Arany János utca"
+                  },
+                  "arrivalStop": {
+                    "name": "Zugló vasútállomás"
+                  },
+                  "departureTime": "2026-12-15T13:35:00Z",
+                  "arrivalTime": "2026-12-15T13:51:00Z"
+                },
+                "localizedValues": {
+                  "departureTime": {
+                    "time": {
+                      "text": "14:35"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  },
+                  "arrivalTime": {
+                    "time": {
+                      "text": "14:51"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  }
+                },
+                "headsign": "Zugló vasútállomás",
+                "transitLine": {
+                  "name": "72",
+                  "nameShort": "72",
+                  "vehicle": {
+                    "type": "BUS"
+                  }
+                },
+                "stopCount": 9
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": "960s",
+      "legs": [
+        {
+          "endLocation": {
+            "latLng": {
+              "latitude": 47.5186,
+              "longitude": 19.081
+            }
+          },
+          "steps": [
+            {
+              "travelMode": "WALK",
+              "distanceMeters": 120,
+              "staticDuration": "120s"
+            },
+            {
+              "travelMode": "TRANSIT",
+              "distanceMeters": 3000,
+              "staticDuration": "720s",
+              "transitDetails": {
+                "stopDetails": {
+                  "departureStop": {
+                    "name": "Bajcsy-Zsilinszky út"
+                  },
+                  "arrivalStop": {
+                    "name": "Széchenyi fürdő"
+                  },
+                  "departureTime": "2026-12-15T13:37:00Z",
+                  "arrivalTime": "2026-12-15T13:49:00Z"
+                },
+                "localizedValues": {
+                  "departureTime": {
+                    "time": {
+                      "text": "14:37"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  },
+                  "arrivalTime": {
+                    "time": {
+                      "text": "14:49"
+                    },
+                    "timeZone": "Europe/Budapest"
+                  }
+                },
+                "headsign": "Mexikói út",
+                "headway": "300s",
+                "transitLine": {
+                  "name": "M1",
+                  "nameShort": "M1",
+                  "vehicle": {
+                    "type": "SUBWAY"
+                  }
+                },
+                "stopCount": 5
+              }
+            },
+            {
+              "travelMode": "WALK",
+              "distanceMeters": 80,
+              "staticDuration": "120s"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

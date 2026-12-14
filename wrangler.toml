@@ -17,7 +17,8 @@ binding = "OAUTH_KV"
 id = "DA_IMPOSTARE"
 
 [vars]
-GITHUB_ID_AMMESSI = ""
+GITHUB_ID_AMMESSI = "208616454"
+GITHUB_CLIENT_ID = "Ov23liYM5TC2JOIUAWdU"
 
 [observability]
 enabled = true

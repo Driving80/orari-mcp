@@ -1,10 +1,79 @@
-import type { Ambiente, Fetch } from '../tipi';
-import type { Consuma, RichiestaAuto, RispostaAuto } from './tipi';
+import { version } from '../../package.json';
+import { avvisiDestinazione } from '../avvisi/avvisi';
+import { cercaAuto } from '../fonti/google-auto';
+import { durataAuto } from '../fonti/google-durata';
+import { luogoDestinazione } from '../fonti/transitous-luogo';
+import { distanzaKm } from '../geo';
+import type { Ambiente, Coordinate, Fetch } from '../tipi';
+import { attribuzioneAuto, formattaAuto, linkMapsAuto } from './formato';
+import { partenzaPerArrivo, scansionaPartenze } from './partenze';
+import { DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
+import type { Consuma, DurataA, LuogoAvvisi, RichiestaAuto, RispostaAuto } from './tipi';
 
-/** Segnaposto del contratto. */
+const USER_AGENT = `orari-mcp/${version} (+https://drivingtech.it)`;
+const AL_LIMITE = 'Servizio orari al limite per oggi';
+const CHIAMATE_PER_ARRIVO = 2;
+
+/** ZTL e vignetta, solo se il punto della destinazione è preciso e coincide con l'arrivo di Google. */
+async function avvisiArrivo(r: RichiestaAuto, arrivo: Coordinate | undefined, fetchFn: Fetch): Promise<string[]> {
+  if (!arrivo) return [];
+  const luogo: LuogoAvvisi | null = typeof r.destinazione === 'string'
+    ? await luogoDestinazione(
+      r.destinazione, typeof r.origine === 'string' ? undefined : r.origine, USER_AGENT, fetchFn)
+    : { punto: r.destinazione, preciso: true };
+  if (!luogo?.preciso || distanzaKm(luogo.punto, arrivo) >= DISTANZA_CONTROLLO_KM) return [];
+  return avvisiDestinazione(luogo);
+}
+
 export async function cercaPercorsoAuto(
   r: RichiestaAuto, env: Pick<Ambiente, 'GOOGLE_MAPS_KEY'>, consuma: Consuma,
-  fetchFn?: Fetch, adesso?: () => Date,
+  fetchFn: Fetch = fetch, adesso: () => Date = () => new Date(),
 ): Promise<RispostaAuto> {
-  throw new Error('non implementato');
+  const risposta: Omit<RispostaAuto, 'testo'> = {
+    percorsi: [], partenze: [], partenza_per_arrivo: null, avvisi: [], pedaggi_controllati: false,
+    orario_futuro: r.partenza !== undefined && Date.parse(r.partenza) > adesso().getTime(),
+    link_maps: linkMapsAuto(r.origine, r.destinazione, r.evita), attribuzione: attribuzioneAuto(false),
+  };
+  const componi = (): RispostaAuto => ({ ...risposta, testo: formattaAuto(risposta) });
+
+  if (!(await consuma('routes_pro', 1))) {
+    risposta.avvisi.push(AL_LIMITE);
+    return componi();
+  }
+  const inizio = Date.now();
+  // Senza TOLLS: in Italia tollInfo torna vuoto; il pedaggio si legge dagli avvisi di Google.
+  const esito = await cercaAuto(r, env.GOOGLE_MAPS_KEY, { pedaggi: false }, fetchFn);
+  // Nei log mai luoghi, coordinate o testi.
+  console.log(JSON.stringify({ fonte: 'google-auto', esito: esito.ok ? 'ok' : esito.motivo, ms: Date.now() - inizio }));
+  if (!esito.ok) {
+    if (esito.motivo === 'quota') risposta.avvisi.push(AL_LIMITE);
+    if (esito.motivo === 'configurazione') risposta.avvisi.push(`Servizio orari: ${esito.dettaglio}`);
+    return componi();
+  }
+
+  risposta.percorsi = esito.percorsi.map((p) =>
+    ({ ...p, pedaggio: { presente: p.avvisi_google.some((w) => /pedagg|toll/i.test(w)) } }));
+  risposta.pedaggi_controllati = true;
+  risposta.avvisi = await avvisiArrivo(r, esito.arrivo, fetchFn);
+  risposta.attribuzione = attribuzioneAuto(risposta.avvisi.some((a) => a.includes('ZTL')));
+
+  const durataAdesso = risposta.percorsi[0]!.durata_min;
+  const durataA: DurataA = (iso) =>
+    durataAuto(r.origine, r.destinazione, iso, r.evita, env.GOOGLE_MAPS_KEY, fetchFn);
+  if (r.confronta_partenze) {
+    if (await consuma('routes_pro', PARTENZE_SCANSIONE_MIN.length)) {
+      const base = r.partenza ? new Date(r.partenza) : adesso();
+      risposta.partenze = await scansionaPartenze(base, durataAdesso, durataA);
+    } else {
+      risposta.avvisi.push('Confronto delle partenze non disponibile oggi.');
+    }
+  }
+  if (r.arrivo_entro) {
+    if (await consuma('routes_pro', CHIAMATE_PER_ARRIVO)) {
+      risposta.partenza_per_arrivo = await partenzaPerArrivo(r.arrivo_entro, durataAdesso, durataA, adesso());
+    } else {
+      risposta.avvisi.push("L'orario di partenza non è calcolabile oggi.");
+    }
+  }
+  return componi();
 }

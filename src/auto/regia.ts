@@ -13,6 +13,7 @@ import type { Consuma, DurataA, LuogoAvvisi, RichiestaAuto, RispostaAuto } from 
 const USER_AGENT = `orari-mcp/${version} (+https://drivingtech.it)`;
 const AL_LIMITE = 'Servizio orari al limite per oggi';
 const CHIAMATE_PER_ARRIVO = 2;
+const AVVISO_A_PAGAMENTO = 'Il percorso entra in una zona a pagamento o a traffico limitato: controlla permessi e orari.';
 
 /** ZTL e vignetta, solo se il punto della destinazione è preciso e coincide con l'arrivo di Google. */
 async function avvisiArrivo(r: RichiestaAuto, arrivo: Coordinate | undefined, fetchFn: Fetch): Promise<string[]> {
@@ -52,11 +53,18 @@ export async function cercaPercorsoAuto(
     return componi();
   }
 
+  // Google parla di pedaggio anche per le ZTL in città: è vero solo se c'è anche l'avviso autostrada.
+  const conAvvisoPedaggio = (w: string[]) => w.some((a) => /pedagg|toll/i.test(a));
+  const conAutostrada = (w: string[]) => w.some((a) => /autostrad|highway|motorway/i.test(a));
   risposta.percorsi = esito.percorsi.map((p) =>
-    ({ ...p, pedaggio: { presente: p.avvisi_google.some((w) => /pedagg|toll/i.test(w)) } }));
+    ({ ...p, pedaggio: { presente: conAvvisoPedaggio(p.avvisi_google) && conAutostrada(p.avvisi_google) } }));
   risposta.pedaggi_controllati = true;
   risposta.avvisi = await avvisiArrivo(r, esito.arrivo, fetchFn);
   risposta.attribuzione = attribuzioneAuto(risposta.avvisi.some((a) => a.includes('ZTL')));
+  const primo = risposta.percorsi[0]!.avvisi_google;
+  if (conAvvisoPedaggio(primo) && !conAutostrada(primo) && !risposta.avvisi.some((a) => a.includes('ZTL'))) {
+    risposta.avvisi.push(AVVISO_A_PAGAMENTO);
+  }
 
   const durataAdesso = risposta.percorsi[0]!.durata_min;
   const durataA: DurataA = (iso) =>

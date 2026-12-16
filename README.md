@@ -10,10 +10,14 @@ Endpoint: `https://orari.drivingtech.it/mcp`
 |---|---|---|
 | `itinerari` | itinerari coi mezzi pubblici, con linee, fermate e orari | Google Routes API, riserva [Transitous](https://transitous.org) |
 | `percorso_auto` | percorso in auto col traffico, confronto fra percorsi, pedaggi, avvisi ZTL | Google Routes API |
-| `parcheggi` | parcheggi vicino a un luogo, con distanza e indirizzo (nel testo da ascoltare solo via e civico, e una volta sola) | Google Places API |
+| `parcheggi` | parcheggi vicino a un luogo, con distanza e indirizzo entro 2 km (nel testo da ascoltare solo via e civico, e una volta sola) | Google Places API |
 
 In Claude Code, col plugin `viaggi`, gli ultimi due si chiamano `mcp__plugin_viaggi_orari__percorso_auto` e
 `mcp__plugin_viaggi_orari__parcheggi`.
+
+I luoghi (`origine`, `destinazione`, `vicino_a`) sono coordinate `{lat, lon}` o un testo da cercare. Le coordinate
+scritte dentro un testo, come `"{\"lat\":41.86,\"lon\":12.44}"` o `"41.86, 12.44"`, valgono come coordinate:
+l'app Claude a volte manda così la posizione del telefono.
 
 Dati Transitous: [transitous.org/sources](https://transitous.org/sources/).
 

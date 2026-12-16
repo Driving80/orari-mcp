@@ -4,6 +4,7 @@ import type { Coordinate, Fetch } from '../tipi';
 
 const URL_PLACES = 'https://places.googleapis.com/v1/places:searchText';
 const RAGGIO_M = 800;
+const TETTO_M = 2000;
 
 // Solo i campi letti.
 interface Posto {
@@ -80,5 +81,6 @@ export async function cercaParcheggi(
     }];
   });
   parcheggi.sort((a, b) => a.distanza_m - b.distanza_m);
-  return { ok: true, centro, parcheggi: parcheggi.slice(0, r.quanti) };
+  const vicini = parcheggi.filter((p) => p.distanza_m <= TETTO_M);
+  return { ok: true, centro, parcheggi: vicini.slice(0, r.quanti) };
 }

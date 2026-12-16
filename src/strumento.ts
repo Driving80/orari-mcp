@@ -1,7 +1,39 @@
 import { z } from 'zod';
 import type { Richiesta, RispostaOrari } from './tipi';
 
-export const luogo = z.union([z.object({ lat: z.number(), lon: z.number() }), z.string().trim().min(1)]);
+const coordinateValide = (lat: number, lon: number): { lat: number; lon: number } | null =>
+  lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 ? { lat, lon } : null;
+
+// Riconosce le coordinate scritte dentro un testo: un oggetto JSON con esattamente le chiavi
+// lat e lon (numeri finiti), oppure due numeri decimali separati da una virgola.
+const coordinateDaTesto = (testo: string): { lat: number; lon: number } | null => {
+  const t = testo.trim();
+  if (t.startsWith('{')) {
+    let valore: unknown;
+    try {
+      valore = JSON.parse(t);
+    } catch {
+      return null;
+    }
+    if (typeof valore === 'object' && valore !== null && !Array.isArray(valore)) {
+      const { lat, lon } = valore as Record<string, unknown>;
+      if (
+        Object.keys(valore).length === 2 &&
+        typeof lat === 'number' && Number.isFinite(lat) &&
+        typeof lon === 'number' && Number.isFinite(lon)
+      ) {
+        return coordinateValide(lat, lon);
+      }
+    }
+    return null;
+  }
+  const numeri = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/.exec(t);
+  return numeri ? coordinateValide(Number(numeri[1]), Number(numeri[2])) : null;
+};
+
+export const luogo = z
+  .union([z.object({ lat: z.number(), lon: z.number() }), z.string().trim().min(1)])
+  .transform((valore) => (typeof valore === 'string' ? coordinateDaTesto(valore) ?? valore : valore));
 export const dataOra = z.iso.datetime({ offset: true });
 
 export const schemaItinerari = z.object({

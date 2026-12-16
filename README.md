@@ -10,7 +10,7 @@ Endpoint: `https://orari.drivingtech.it/mcp`
 |---|---|---|
 | `itinerari` | itinerari coi mezzi pubblici, con linee, fermate e orari | Google Routes API, riserva [Transitous](https://transitous.org) |
 | `percorso_auto` | percorso in auto col traffico, confronto fra percorsi, pedaggi, avvisi ZTL | Google Routes API |
-| `parcheggi` | parcheggi vicino a un luogo, con distanza e indirizzo entro 2 km (nel testo da ascoltare solo via e civico, e una volta sola) | Google Places API |
+| `parcheggi` | parcheggi entro 2 km da un luogo, con distanza e indirizzo (nel testo da ascoltare solo via e civico, e una volta sola) | Google Places API |
 
 In Claude Code, col plugin `viaggi`, gli ultimi due si chiamano `mcp__plugin_viaggi_orari__percorso_auto` e
 `mcp__plugin_viaggi_orari__parcheggi`.

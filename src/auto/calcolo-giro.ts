@@ -80,6 +80,7 @@ export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, 
       descrizione: passo1.descrizione,
       etichette: passo1.etichette,
       avvisi_google,
+      avvisi_chiamate: [avvisi_google],              // segnaposto del contratto: lo sostituisce l'atomo C1
       chiamate: 1 + dopoPrimo.length,
     },
   };

@@ -20,6 +20,7 @@ const giro = (p: Partial<GiroCalcolato> = {}): GiroCalcolato => ({
   descrizione: 'Via A',
   etichette: [],
   avvisi_google: [],
+  avvisi_chiamate: [[]],
   chiamate: 1,
   ...p,
 });

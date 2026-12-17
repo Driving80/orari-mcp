@@ -11,6 +11,7 @@ export const MARGINE_MINIMO_MIN = 5;
 export const MARGINE_QUOTA = 0.25;
 export const TAPPE_MAX = 9;
 export const SOSTA_MAX_MIN = 480;
+export const AVVISO_A_PAGAMENTO = 'Il percorso entra in una zona a pagamento o a traffico limitato: controlla permessi e orari.';
 
 export interface RichiestaAuto {
   origine: Luogo; destinazione: Luogo;
@@ -75,7 +76,8 @@ export interface GiroCalcolato {
   ordine: number[];                                  // indici (da 0) delle tappe chieste, nell'ordine usato
   legs: Leg[];                                       // n+1 leg finali, nell'ordine usato
   ripieghi: number[];                                // posizioni (da 1) delle tappe il cui tratto dopo è del passo 1
-  descrizione: string; etichette: string[]; avvisi_google: string[];
+  descrizione: string; etichette: string[]; avvisi_google: string[];   // avvisi_google: unione, senza doppioni
+  avvisi_chiamate: string[][];                       // avvisi di Google di ogni chiamata usata: [0] passo 1, poi i tratti riusciti
   chiamate: number;
 }
 export type EsitoCalcolo = { ok: true; giro: GiroCalcolato } | { ok: false; motivo: MotivoFallimento; dettaglio: string };

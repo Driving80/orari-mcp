@@ -54,7 +54,7 @@ describe('calcolaGiro', () => {
       ok: true,
       giro: {
         ordine: [0], legs: [leg(10), leg(7)], ripieghi: [],
-        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: [], chiamate: 1,
+        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: [], avvisi_chiamate: [[]], chiamate: 1,
       },
     });
   });
@@ -74,7 +74,7 @@ describe('calcolaGiro', () => {
       ok: true,
       giro: {
         ordine: [0, 1], legs: [leg(10), leg(20), leg(8)], ripieghi: [],
-        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a', 'b'], chiamate: 2,
+        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a', 'b'], avvisi_chiamate: [['a', 'b']], chiamate: 2,
       },
     });
   });
@@ -124,7 +124,7 @@ describe('calcolaGiro', () => {
       ok: true,
       giro: {
         ordine: [0, 1], legs: [leg(10), leg(15), leg(7)], ripieghi: [1],
-        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a'], chiamate: 2,
+        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a'], avvisi_chiamate: [['a']], chiamate: 2,
       },
     });
   });

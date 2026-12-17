@@ -10,13 +10,12 @@ import { attribuzioneAuto, formattaAuto, linkMapsAuto, quandoLink } from './form
 import { cercaGiroAuto } from './giro';
 import { conMargine } from './margine';
 import { partenzaPerArrivo, scansionaPartenze } from './partenze';
-import { DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
+import { AVVISO_A_PAGAMENTO, DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
 import type { Consuma, DurataA, LuogoAvvisi, RichiestaAuto, RispostaAuto } from './tipi';
 
 const USER_AGENT = `orari-mcp/${version} (+https://drivingtech.it)`;
 const AL_LIMITE = 'Servizio orari al limite per oggi';
 const CHIAMATE_PER_ARRIVO = 2;
-const AVVISO_A_PAGAMENTO = 'Il percorso entra in una zona a pagamento o a traffico limitato: controlla permessi e orari.';
 
 /** ZTL e vignetta, solo se il punto della destinazione è preciso e coincide con l'arrivo di Google. */
 async function avvisiArrivo(r: RichiestaAuto, arrivo: Coordinate | undefined, fetchFn: Fetch): Promise<string[]> {

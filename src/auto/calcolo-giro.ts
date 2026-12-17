@@ -17,8 +17,12 @@ function permutazioneValida(ordine: number[], n: number): boolean {
 export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, cerca) => {
   const n = tappe.length;
   const tappePasso1 = o.ordineFisso ? o.ordineFisso.map((i) => tappe[i]) : tappe;
+  const partenzaFutura = (ms: number): string | undefined => {
+    const iso = conOffset(ms, o.offset);
+    return Date.parse(iso) > o.adessoMs ? iso : undefined;
+  };
   const opzioniPasso1: OpzioniGiro = {
-    partenzaIso: o.partenzaMs > o.adessoMs ? conOffset(o.partenzaMs, o.offset) : undefined,
+    partenzaIso: partenzaFutura(o.partenzaMs),
     evita: o.evita,
     ottimizza: o.ordine === 'migliore' && !o.ordineFisso,
   };
@@ -43,6 +47,7 @@ export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, 
   const legs: Leg[] = [...passo1.legs];
   const ripieghi: number[] = [];
   const avvisi_google = [...new Set(passo1.avvisi_google)];
+  const avvisi_chiamate: string[][] = [[...passo1.avvisi_google]];
 
   const dopoPrimo = tratti.slice(1);
   const esiti = await Promise.all(dopoPrimo.map(async (tratto): Promise<EsitoGiro> => {
@@ -52,7 +57,7 @@ export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, 
     const fermataA = a === n + 1 ? destinazione : luoghiVisitati[a - 1];
     const intermedi = luoghiVisitati.slice(da, a - 1);
     return cerca(fermataDa, intermedi, fermataA, {
-      partenzaIso: orari.ripartenze_iso[da - 1],
+      partenzaIso: partenzaFutura(Date.parse(orari.ripartenze_iso[da - 1])),
       evita: o.evita,
       ottimizza: false,
     });
@@ -66,6 +71,7 @@ export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, 
       for (const avviso of esito.avvisi_google) {
         if (!avvisi_google.includes(avviso)) avvisi_google.push(avviso);
       }
+      avvisi_chiamate.push([...esito.avvisi_google]);
     } else {
       ripieghi.push(da);
     }
@@ -80,7 +86,7 @@ export const calcolaGiro: CalcolaGiro = async (origine, tappe, destinazione, o, 
       descrizione: passo1.descrizione,
       etichette: passo1.etichette,
       avvisi_google,
-      avvisi_chiamate: [avvisi_google],              // segnaposto del contratto: lo sostituisce l'atomo C1
+      avvisi_chiamate,
       chiamate: 1 + dopoPrimo.length,
     },
   };

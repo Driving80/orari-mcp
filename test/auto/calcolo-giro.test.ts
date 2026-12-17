@@ -74,7 +74,7 @@ describe('calcolaGiro', () => {
       ok: true,
       giro: {
         ordine: [0, 1], legs: [leg(10), leg(20), leg(8)], ripieghi: [],
-        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a', 'b'], avvisi_chiamate: [['a', 'b']], chiamate: 2,
+        descrizione: 'via A1', etichette: ['pedaggio'], avvisi_google: ['a', 'b'], avvisi_chiamate: [['a'], ['a', 'b']], chiamate: 2,
       },
     });
   });
@@ -137,6 +137,43 @@ describe('calcolaGiro', () => {
     const esito = await calcolaGiro(luogo('O'), tappe([60, 0]), luogo('V'), base(), cerca);
     expect(esito.ok && esito.giro.legs).toEqual([leg(10), leg(15), leg(7)]);
     expect(esito.ok && esito.giro.ripieghi).toEqual([1]);
+  });
+
+  it('avvisi per chiamata: passo 1 e tratto riuscito separati', async () => {
+    const { cerca } = fintoCerca([
+      okGiro([leg(10), leg(15), leg(7)], [0, 1], ['P']),
+      okGiro([leg(20), leg(8)], [0], ['Q']),
+    ]);
+    const esito = await calcolaGiro(luogo('O'), tappe([60, 0]), luogo('V'), base(), cerca);
+    expect(esito.ok && esito.giro.avvisi_chiamate).toEqual([['P'], ['Q']]);
+    expect(esito.ok && esito.giro.avvisi_google).toEqual(['P', 'Q']);
+  });
+
+  it('avvisi per chiamata: tratto in errore non aggiunge nulla', async () => {
+    const { cerca } = fintoCerca([
+      okGiro([leg(10), leg(15), leg(7)], [0, 1], ['P']),
+      { ok: false, motivo: 'server', dettaglio: 'boom' },
+    ]);
+    const esito = await calcolaGiro(luogo('O'), tappe([60, 0]), luogo('V'), base(), cerca);
+    expect(esito.ok && esito.giro.avvisi_chiamate).toEqual([['P']]);
+  });
+
+  it('partenza nello stesso minuto ma gia troncata nel passato: partenzaIso assente', async () => {
+    const { cerca, chiamate } = fintoCerca([okGiro([leg(10)], [0])]);
+    await calcolaGiro(luogo('O'), tappe([0]), luogo('V'), base('fisso', {
+      adessoMs: Date.parse('2026-12-18T07:00:30Z'),
+      partenzaMs: Date.parse('2026-12-18T07:00:45Z'),
+    }), cerca);
+    expect(chiamate[0].o.partenzaIso).toBeUndefined();
+  });
+
+  it('partenza nel futuro dopo il troncamento: partenzaIso con offset', async () => {
+    const { cerca, chiamate } = fintoCerca([okGiro([leg(10)], [0])]);
+    await calcolaGiro(luogo('O'), tappe([0]), luogo('V'), base('fisso', {
+      adessoMs: Date.parse('2026-12-18T07:00:30Z'),
+      partenzaMs: Date.parse('2026-12-18T07:05:45Z'),
+    }), cerca);
+    expect(chiamate[0].o.partenzaIso).toBe('2026-12-18T08:05:00+01:00');
   });
 
   it('passo 1 in errore: esito non buono, una sola chiamata', async () => {

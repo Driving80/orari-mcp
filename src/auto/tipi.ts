@@ -27,7 +27,7 @@ export type EsitoAuto =
   | { ok: false; motivo: MotivoFallimento; dettaglio: string };
 export type DurataA = (partenzaIso: string) => Promise<number | null>;   // minuti, null se Google non risponde
 export interface Partenza { tra_min: number; durata_min: number; risparmio_min: number }
-export interface PartenzaPerArrivo { arrivo_iso: string; partenza_iso: string; durata_min: number; subito: boolean }
+export interface PartenzaPerArrivo { arrivo_iso: string; partenza_iso: string; durata_min: number; subito: boolean; durata_di_ora?: boolean }
 export interface LuogoAvvisi { punto: Coordinate; preciso: boolean; paese?: string }   // ISO 3166-1 alfa-2 maiuscolo
 export interface RispostaAuto {
   percorsi: PercorsoAuto[]; partenze: Partenza[]; partenza_per_arrivo: PartenzaPerArrivo | null;

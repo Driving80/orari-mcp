@@ -29,7 +29,7 @@ export async function partenzaPerArrivo(
   const p1 = arrivo - durataAdesso * MINUTO;
   if (p1 <= adesso.getTime()) return risposta(adesso.getTime(), durataAdesso, true);
   const d1 = await durataA(new Date(p1).toISOString());
-  if (d1 === null) return risposta(p1, durataAdesso);
+  if (d1 === null) return { ...risposta(p1, durataAdesso), durata_di_ora: true };
   if (p1 + d1 * MINUTO <= arrivo) {
     if (d1 >= durataAdesso) return risposta(p1, d1);
     const p2 = arrivo - d1 * MINUTO;

@@ -80,7 +80,8 @@ export function formattaAuto(r: Omit<RispostaAuto, 'testo'>): string {
         const alternativa = q ? rigaAlternativa(p, q) : null;
         if (alternativa) righe.push(alternativa);
       } else {
-        righe.push(`Per arrivare alle ${arrivo} parti entro le ${a.partenza_iso.slice(11, 16)}: col traffico previsto ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}${via}.`);
+        const traffico = a.durata_di_ora ? 'col traffico di ora' : 'col traffico previsto';
+        righe.push(`Per arrivare alle ${arrivo} parti entro le ${a.partenza_iso.slice(11, 16)}: ${traffico} ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}${via}.`);
         righe.push(...r.avvisi);
         const pedaggio = rigaPedaggio(p);
         if (pedaggio) righe.push(pedaggio);

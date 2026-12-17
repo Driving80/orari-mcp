@@ -5,7 +5,7 @@ import { durataAuto } from '../fonti/google-durata';
 import { luogoDestinazione } from '../fonti/transitous-luogo';
 import { distanzaKm } from '../geo';
 import type { Ambiente, Coordinate, Fetch } from '../tipi';
-import { attribuzioneAuto, formattaAuto, linkMapsAuto } from './formato';
+import { attribuzioneAuto, formattaAuto, linkMapsAuto, quandoLink } from './formato';
 import { conMargine } from './margine';
 import { partenzaPerArrivo, scansionaPartenze } from './partenze';
 import { DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
@@ -36,7 +36,7 @@ export async function cercaPercorsoAuto(
     percorsi: [], partenze: [], partenza_per_arrivo: null, avvisi: [], pedaggi_controllati: false,
     orario_futuro: orarioFuturo,
     ...(orarioFuturo ? { partenza_iso: r.partenza } : {}),
-    link_maps: linkMapsAuto(r.origine, r.destinazione, r.evita), attribuzione: attribuzioneAuto(false),
+    link_maps: linkMapsAuto(r.origine, r.destinazione, r.evita, quandoLink(r, adesso())), attribuzione: attribuzioneAuto(false),
   };
   const componi = (): RispostaAuto => ({ ...risposta, testo: formattaAuto(risposta) });
 

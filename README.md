@@ -21,8 +21,8 @@ dice «parti entro le 08:09» (il JSON porta `margine_min: 5`). Se col margine l
 partire subito».
 
 Il link di Google Maps con un orario futuro (`partenza` o `arrivo_entro`) apre Maps già su «Parti alle» o «Arriva
-entro» quell'ora, con la forchetta di Google. Usa il segmento `data=` degli URL di Maps, che Google non documenta:
-se smette di funzionare, Maps apre il percorso partendo adesso. Senza orario, o con `evita`, il link apre il
+entro» quell'ora, con la forchetta di Google. Usa il segmento `data=` degli URL di Maps, che Google non documenta e
+può cambiare senza avviso: se il link smette di aprire l'orario, si torna al formato `?api=1`. Senza orario, o con `evita`, il link apre il
 percorso partendo adesso. L'ora del link è quella scritta nell'orario chiesto: va mandata con l'offset del luogo
 (`+01:00` a Roma d'inverno), non in UTC.
 

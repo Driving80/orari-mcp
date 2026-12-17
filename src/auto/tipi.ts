@@ -31,7 +31,7 @@ export interface PartenzaPerArrivo { arrivo_iso: string; partenza_iso: string; d
 export interface LuogoAvvisi { punto: Coordinate; preciso: boolean; paese?: string }   // ISO 3166-1 alfa-2 maiuscolo
 export interface RispostaAuto {
   percorsi: PercorsoAuto[]; partenze: Partenza[]; partenza_per_arrivo: PartenzaPerArrivo | null;
-  avvisi: string[]; pedaggi_controllati: boolean; orario_futuro: boolean;
+  avvisi: string[]; pedaggi_controllati: boolean; orario_futuro: boolean; partenza_iso?: string;
   link_maps: string; attribuzione: string; testo: string;
 }
 export interface RichiestaParcheggi { vicino_a: Luogo; quanti: number }

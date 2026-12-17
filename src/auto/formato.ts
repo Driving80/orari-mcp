@@ -39,7 +39,8 @@ function rigaPedaggio({ pedaggio }: PercorsoAuto): string | null {
 function rigaAlternativa(p: PercorsoAuto, q: PercorsoAuto): string | null {
   const diff = q.durata_min - p.durata_min;
   const cambiaPedaggio = p.pedaggio !== null && q.pedaggio !== null && p.pedaggio.presente !== q.pedaggio.presente;
-  if (diff < 1 && !cambiaPedaggio) return null;
+  const distanzaDiversa = Math.abs(q.distanza_km - p.distanza_km) >= Math.max(1, 0.1 * p.distanza_km);
+  if (!cambiaPedaggio && (diff < 1 || !distanzaDiversa)) return null;
   const strada = q.descrizione ? `Passando da ${q.descrizione}` : "Da un'altra strada";
   const tempo = diff === 0
     ? 'ci vuole lo stesso tempo'
@@ -54,26 +55,57 @@ function rigaPartenze(partenze: Partenza[], p: PercorsoAuto): string {
   return `Se parti ${FRA[migliore.tra_min]} ci metti ${durataParlata(migliore.durata_min)} invece di ${durataParlata(p.durata_min)}.`;
 }
 
+// Ora HH:MM letta dalla stringa ISO nel suo offset, più i minuti dati (anche oltre la mezzanotte).
+function oraPiuMinuti(iso: string, minuti: number): string {
+  const m = /T(\d{2}):(\d{2})/.exec(iso);
+  if (!m) return iso.slice(11, 16);
+  const totale = ((Number(m[1]) * 60 + Number(m[2]) + minuti) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(totale / 60)).padStart(2, '0')}:${String(totale % 60).padStart(2, '0')}`;
+}
+
 export function formattaAuto(r: Omit<RispostaAuto, 'testo'>): string {
   const righe: string[] = [];
   const [p, q] = r.percorsi;
   if (p) {
     const via = p.descrizione ? ` passando da ${p.descrizione}` : '';
-    const quando = r.orario_futuro ? 'previsto' : 'col traffico di ora';
-    righe.push(`${singolare(p.durata_min) ? 'Ci vuole' : 'Ci vogliono'} ${durataParlata(p.durata_min)}${via}, ${quando}.`);
-    if (p.ritardo_min >= SOGLIA_RITARDO_MIN) righe.push(`Il traffico aggiunge ${durataParlata(p.ritardo_min)}.`);
-    righe.push(...r.avvisi);
-    const pedaggio = rigaPedaggio(p);
-    if (pedaggio) righe.push(pedaggio);
-    const alternativa = q ? rigaAlternativa(p, q) : null;
-    if (alternativa) righe.push(alternativa);
-    if (r.partenze.length > 0) righe.push(rigaPartenze(r.partenze, p));
     const a = r.partenza_per_arrivo;
     if (a) {
       const arrivo = a.arrivo_iso.slice(11, 16);
-      righe.push(a.subito
-        ? `Per arrivare alle ${arrivo} devi partire subito: ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}.`
-        : `Per arrivare alle ${arrivo} parti entro le ${a.partenza_iso.slice(11, 16)}.`);
+      if (a.subito) {
+        righe.push(`Per arrivare alle ${arrivo} devi partire subito: ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}${via}, col traffico di ora.`);
+        if (p.ritardo_min >= SOGLIA_RITARDO_MIN) righe.push(`Il traffico aggiunge ${durataParlata(p.ritardo_min)}.`);
+        righe.push(...r.avvisi);
+        const pedaggio = rigaPedaggio(p);
+        if (pedaggio) righe.push(pedaggio);
+        const alternativa = q ? rigaAlternativa(p, q) : null;
+        if (alternativa) righe.push(alternativa);
+      } else {
+        righe.push(`Per arrivare alle ${arrivo} parti entro le ${a.partenza_iso.slice(11, 16)}: col traffico previsto ${ciVuole(a.durata_min)} ${durataParlata(a.durata_min)}${via}.`);
+        righe.push(...r.avvisi);
+        const pedaggio = rigaPedaggio(p);
+        if (pedaggio) righe.push(pedaggio);
+      }
+    } else if (r.orario_futuro && r.partenza_iso) {
+      const partenza = r.partenza_iso.slice(11, 16);
+      const arrivo = oraPiuMinuti(r.partenza_iso, p.durata_min);
+      righe.push(`Partendo alle ${partenza} ${ciVuole(p.durata_min)} ${durataParlata(p.durata_min)}${via}, col traffico previsto: arrivi verso le ${arrivo}.`);
+      if (p.ritardo_min >= SOGLIA_RITARDO_MIN) righe.push(`Il traffico previsto aggiunge ${durataParlata(p.ritardo_min)}.`);
+      righe.push(...r.avvisi);
+      const pedaggio = rigaPedaggio(p);
+      if (pedaggio) righe.push(pedaggio);
+      const alternativa = q ? rigaAlternativa(p, q) : null;
+      if (alternativa) righe.push(alternativa);
+      if (r.partenze.length > 0) righe.push(rigaPartenze(r.partenze, p));
+    } else {
+      const quando = r.orario_futuro ? 'previsto' : 'col traffico di ora';
+      righe.push(`${singolare(p.durata_min) ? 'Ci vuole' : 'Ci vogliono'} ${durataParlata(p.durata_min)}${via}, ${quando}.`);
+      if (p.ritardo_min >= SOGLIA_RITARDO_MIN) righe.push(`Il traffico aggiunge ${durataParlata(p.ritardo_min)}.`);
+      righe.push(...r.avvisi);
+      const pedaggio = rigaPedaggio(p);
+      if (pedaggio) righe.push(pedaggio);
+      const alternativa = q ? rigaAlternativa(p, q) : null;
+      if (alternativa) righe.push(alternativa);
+      if (r.partenze.length > 0) righe.push(rigaPartenze(r.partenze, p));
     }
   } else {
     righe.push(...(r.avvisi.length > 0 ? r.avvisi : ['Nessun percorso in auto trovato.']));

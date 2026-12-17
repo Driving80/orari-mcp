@@ -30,9 +30,11 @@ export async function cercaPercorsoAuto(
   r: RichiestaAuto, env: Pick<Ambiente, 'GOOGLE_MAPS_KEY'>, consuma: Consuma,
   fetchFn: Fetch = fetch, adesso: () => Date = () => new Date(),
 ): Promise<RispostaAuto> {
+  const orarioFuturo = r.partenza !== undefined && Date.parse(r.partenza) > adesso().getTime();
   const risposta: Omit<RispostaAuto, 'testo'> = {
     percorsi: [], partenze: [], partenza_per_arrivo: null, avvisi: [], pedaggi_controllati: false,
-    orario_futuro: r.partenza !== undefined && Date.parse(r.partenza) > adesso().getTime(),
+    orario_futuro: orarioFuturo,
+    ...(orarioFuturo ? { partenza_iso: r.partenza } : {}),
     link_maps: linkMapsAuto(r.origine, r.destinazione, r.evita), attribuzione: attribuzioneAuto(false),
   };
   const componi = (): RispostaAuto => ({ ...risposta, testo: formattaAuto(risposta) });

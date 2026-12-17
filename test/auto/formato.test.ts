@@ -32,7 +32,8 @@ describe('formattaAuto', () => {
     expect(righe({ percorsi: [percorso({ ritardo_min: 3 })] })[1]).toBe('Il traffico aggiunge 3 minuti.');
   });
   it('previsto', () => {
-    expect(righe({ orario_futuro: true })[0]).toMatch(/, previsto\.$/);
+    expect(righe({ orario_futuro: true, partenza_iso: '2026-12-14T18:00:00+01:00' })[0])
+      .toBe('Partendo alle 18:00 ci vogliono 38 minuti passando da A1, col traffico previsto: arrivi verso le 18:38.');
   });
   it('avvisi così come sono, dopo il ritardo e prima del pedaggio', () => {
     expect(righe({ avvisi: ['Attenzione ZTL.'], percorsi: [percorso({ ritardo_min: 5, pedaggio })] }).slice(1, 4))
@@ -74,9 +75,10 @@ describe('formattaAuto', () => {
     const a = {
       arrivo_iso: '2026-12-14T18:00:00+01:00', partenza_iso: '2026-12-14T17:15:00+01:00', durata_min: 45, subito: false,
     };
-    expect(righe({ partenza_per_arrivo: a })[1]).toBe('Per arrivare alle 18:00 parti entro le 17:15.');
-    expect(righe({ partenza_per_arrivo: { ...a, subito: true } })[1])
-      .toBe('Per arrivare alle 18:00 devi partire subito: ci vogliono 45 minuti.');
+    expect(righe({ partenza_per_arrivo: a })[0])
+      .toBe('Per arrivare alle 18:00 parti entro le 17:15: col traffico previsto ci vogliono 45 minuti passando da A1.');
+    expect(righe({ partenza_per_arrivo: { ...a, subito: true } })[0])
+      .toBe('Per arrivare alle 18:00 devi partire subito: ci vogliono 45 minuti passando da A1, col traffico di ora.');
   });
   it('accordo del verbo con la durata', () => {
     const prima = (durata_min: number) => righe({ percorsi: [percorso({ durata_min })] })[0];
@@ -85,7 +87,7 @@ describe('formattaAuto', () => {
     expect(prima(80)).toMatch(/^Ci vuole un'ora e 20 minuti/);
     expect(prima(38)).toMatch(/^Ci vogliono 38 minuti/);
     expect(prima(125)).toMatch(/^Ci vogliono 2 ore e 5 minuti/);
-    const alt = (durata_min: number) => righe({ percorsi: [percorso(), percorso({ durata_min })] }).at(-3);
+    const alt = (durata_min: number) => righe({ percorsi: [percorso(), percorso({ durata_min, distanza_km: 35 })] }).at(-3);
     expect(alt(39)).toContain('è 1 minuto in più');
     expect(alt(41)).toContain('sono 3 minuti in più');
     const corta = righe({ percorsi: [percorso({ pedaggio }), percorso({ durata_min: 37, pedaggio: libero })] }).at(-3);
@@ -93,7 +95,7 @@ describe('formattaAuto', () => {
     const subito = {
       arrivo_iso: '2026-12-14T18:00:00+01:00', partenza_iso: '2026-12-14T17:00:00+01:00', durata_min: 60, subito: true,
     };
-    expect(righe({ partenza_per_arrivo: subito })[1]).toContain("devi partire subito: ci vuole un'ora.");
+    expect(righe({ partenza_per_arrivo: subito })[0]).toContain("devi partire subito: ci vuole un'ora passando da A1, col traffico di ora.");
   });
   it('nessun percorso con e senza avvisi', () => {
     expect(righe({ percorsi: [] })).toEqual(['Nessun percorso in auto trovato.', ...coda]);

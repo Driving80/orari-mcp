@@ -30,7 +30,13 @@ export async function partenzaPerArrivo(
   if (p1 <= adesso.getTime()) return risposta(adesso.getTime(), durataAdesso, true);
   const d1 = await durataA(new Date(p1).toISOString());
   if (d1 === null) return risposta(p1, durataAdesso);
-  if (p1 + d1 * MINUTO <= arrivo) return risposta(p1, d1);
+  if (p1 + d1 * MINUTO <= arrivo) {
+    if (d1 >= durataAdesso) return risposta(p1, d1);
+    const p2 = arrivo - d1 * MINUTO;
+    const d2 = await durataA(new Date(p2).toISOString());
+    if (d2 !== null && p2 + d2 * MINUTO <= arrivo) return risposta(p2, d2);
+    return risposta(p1, d1);
+  }
   const p2 = arrivo - d1 * MINUTO;
   if (p2 <= adesso.getTime()) return risposta(adesso.getTime(), d1, true);
   return risposta(p2, (await durataA(new Date(p2).toISOString())) ?? d1);

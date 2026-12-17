@@ -9,11 +9,14 @@ Endpoint: `https://orari.drivingtech.it/mcp`
 | strumento | cosa dà | fonte |
 |---|---|---|
 | `itinerari` | itinerari coi mezzi pubblici, con linee, fermate e orari | Google Routes API, riserva [Transitous](https://transitous.org) |
-| `percorso_auto` | percorso in auto col traffico, confronto fra percorsi, pedaggi, avvisi ZTL | Google Routes API |
+| `percorso_auto` | percorso in auto col traffico, pedaggi, avvisi ZTL; con un orario il traffico previsto a quell'ora, l'ora di partenza più tarda per arrivare in tempo o l'arrivo stimato; l'alternativa solo se è un'altra strada | Google Routes API |
 | `parcheggi` | parcheggi entro 2 km da un luogo, con distanza e indirizzo (nel testo da ascoltare solo via e civico, e una volta sola) | Google Places API |
 
 In Claude Code, col plugin `viaggi`, gli ultimi due si chiamano `mcp__plugin_viaggi_orari__percorso_auto` e
 `mcp__plugin_viaggi_orari__parcheggi`.
+
+Il link di Google Maps apre il percorso partendo adesso: Google non prevede un parametro per l'orario, che va scelto
+nell'app («Parti alle» / «Arriva entro»).
 
 I luoghi (`origine`, `destinazione`, `vicino_a`) sono coordinate `{lat, lon}` o un testo da cercare. Le coordinate
 scritte dentro un testo, come `"{\"lat\":41.86,\"lon\":12.44}"` o `"41.86, 12.44"`, valgono come coordinate:

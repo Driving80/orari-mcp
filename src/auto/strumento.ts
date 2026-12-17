@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { dataOra, luogo } from '../strumento';
-import type { Evita, RichiestaAuto, RispostaAuto } from './tipi';
+import { SOSTA_MAX_MIN, TAPPE_MAX, type Evita, type Ordine, type RichiestaAuto, type RispostaAuto } from './tipi';
 
 export const schemaAuto = z.object({
   origine: luogo,
@@ -12,6 +12,17 @@ export const schemaAuto = z.object({
     .default([])
     .transform((v) => [...new Set(v)]),
   confronta_partenze: z.boolean().default(false),
+  tappe: z
+    .array(
+      z.object({
+        luogo,
+        sosta_min: z.number().int().min(0).max(SOSTA_MAX_MIN).default(0),
+      }),
+    )
+    .min(1)
+    .max(TAPPE_MAX)
+    .optional(),
+  ordine: z.enum(['fisso', 'migliore'] satisfies Ordine[]).optional(),
 });
 
 type Esito = {
@@ -32,7 +43,10 @@ export async function gestisciAuto(
     const { path, message } = letto.error.issues[0];
     return errore(`Ingresso non valido nel campo ${path.join('.') || 'richiesta'}: ${message}`);
   }
-  const { partenza, arrivo_entro, confronta_partenze } = letto.data;
+  const { partenza, arrivo_entro, confronta_partenze, tappe } = letto.data;
+  if (tappe && confronta_partenze) {
+    return errore('Il confronto delle partenze non vale con le tappe: chiedilo senza tappe.');
+  }
   if (partenza && arrivo_entro) {
     return errore("Indica l'ora di partenza oppure quella di arrivo, non entrambe.");
   }

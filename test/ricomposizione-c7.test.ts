@@ -34,7 +34,7 @@ describe('ricomposizione C7', () => {
     const out = await auto({ origine, destinazione: fiumicino, arrivo_entro: '2026-12-18T08:30:00+01:00' }, fetchFn);
     const testo = out.content[0].text;
     expect(testo.split('\n')[0]).toBe(
-      'Per arrivare alle 08:30 parti entro le 08:15: col traffico previsto ci vogliono 15 minuti passando da A91.');
+      'Per arrivare alle 08:30 parti entro le 08:10: col traffico previsto ci vogliono 15 minuti passando da A91.');
     expect(testo).not.toMatch(/col traffico di ora|Isacco Newton/);
     expect(partenze).toHaveLength(2);
   });

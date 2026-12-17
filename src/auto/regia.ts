@@ -6,6 +6,7 @@ import { luogoDestinazione } from '../fonti/transitous-luogo';
 import { distanzaKm } from '../geo';
 import type { Ambiente, Coordinate, Fetch } from '../tipi';
 import { attribuzioneAuto, formattaAuto, linkMapsAuto } from './formato';
+import { conMargine } from './margine';
 import { partenzaPerArrivo, scansionaPartenze } from './partenze';
 import { DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
 import type { Consuma, DurataA, LuogoAvvisi, RichiestaAuto, RispostaAuto } from './tipi';
@@ -81,7 +82,7 @@ export async function cercaPercorsoAuto(
   }
   if (r.arrivo_entro) {
     if (await consuma('routes_pro', CHIAMATE_PER_ARRIVO)) {
-      risposta.partenza_per_arrivo = await partenzaPerArrivo(r.arrivo_entro, durataAdesso, durataA, adesso());
+      risposta.partenza_per_arrivo = conMargine(await partenzaPerArrivo(r.arrivo_entro, durataAdesso, durataA, adesso()), adesso());
     } else {
       risposta.avvisi.push("L'orario di partenza non è calcolabile oggi.");
     }

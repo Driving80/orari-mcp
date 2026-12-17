@@ -7,6 +7,8 @@ export const SOGLIA_RITARDO_MIN = 3;
 export const SOGLIA_RISPARMIO_MIN = 10;
 export const DISTANZA_CONTROLLO_KM = 1;
 export const PARTENZE_SCANSIONE_MIN = [30, 60, 90, 120] as const;
+export const MARGINE_MINIMO_MIN = 5;
+export const MARGINE_QUOTA = 0.25;
 
 export interface RichiestaAuto {
   origine: Luogo; destinazione: Luogo;
@@ -27,7 +29,7 @@ export type EsitoAuto =
   | { ok: false; motivo: MotivoFallimento; dettaglio: string };
 export type DurataA = (partenzaIso: string) => Promise<number | null>;   // minuti, null se Google non risponde
 export interface Partenza { tra_min: number; durata_min: number; risparmio_min: number }
-export interface PartenzaPerArrivo { arrivo_iso: string; partenza_iso: string; durata_min: number; subito: boolean; durata_di_ora?: boolean }
+export interface PartenzaPerArrivo { arrivo_iso: string; partenza_iso: string; durata_min: number; subito: boolean; durata_di_ora?: boolean; margine_min?: number }
 export interface LuogoAvvisi { punto: Coordinate; preciso: boolean; paese?: string }   // ISO 3166-1 alfa-2 maiuscolo
 export interface RispostaAuto {
   percorsi: PercorsoAuto[]; partenze: Partenza[]; partenza_per_arrivo: PartenzaPerArrivo | null;

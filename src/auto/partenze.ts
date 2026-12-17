@@ -11,7 +11,7 @@ export async function scansionaPartenze(base: Date, durataAdesso: number, durata
 }
 
 // RFC 3339 nell'offset dato ('Z' o ±hh:mm), secondi a zero.
-function conOffset(ms: number, offset: string): string {
+export function conOffset(ms: number, offset: string): string {
   const scarto = offset.toUpperCase() === 'Z' ? 0
     : (offset.startsWith('-') ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4, 6)));
   return new Date(ms + scarto * MINUTO).toISOString().slice(0, 16) + ':00' + offset;

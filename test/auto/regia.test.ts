@@ -111,7 +111,7 @@ describe('cercaPercorsoAuto', () => {
     const chiesta = richiesta({ arrivo_entro: '2026-12-15T12:00:00+01:00' });
     const t = tetto();
     const r = await cercaPercorsoAuto(chiesta, env, t.consuma, finto().fetchFn, ADESSO);
-    expect(r.partenza_per_arrivo?.partenza_iso).toBe('2026-12-15T11:20:00+01:00');
+    expect(r.partenza_per_arrivo?.partenza_iso).toBe('2026-12-15T11:10:00+01:00');
     expect(t.consumate).toEqual([['routes_pro', 1], ['routes_pro', 2]]);
     const f = finto();
     const senza = await cercaPercorsoAuto(chiesta, env, tetto({ routes_pro: 2 }).consuma, f.fetchFn, ADESSO);

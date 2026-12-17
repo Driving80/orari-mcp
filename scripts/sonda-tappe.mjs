@@ -16,7 +16,11 @@ async function chiama(url, campi, corpo) {
       body: JSON.stringify(corpo),
       signal: AbortSignal.timeout(8000),
     });
-    if (!risposta.ok) return { http: risposta.status };
+    if (!risposta.ok) {
+      // Status e messaggio di Google: non contengono la chiave.
+      const errore = await risposta.json().then((j) => j.error, () => undefined);
+      return { http: risposta.status, ...(errore ? { google: { status: errore.status, messaggio: errore.message } } : {}) };
+    }
     return { http: risposta.status, dati: await risposta.json() };
   } catch (e) {
     // Solo il nome: il messaggio può contenere la richiesta.
@@ -69,6 +73,7 @@ const r9 = await inAuto('Roma Termini', 'Piazza del Popolo, Roma', CAMPI_ORDINE,
 const tempo_9_tappe_ms = {
   ms: performance.now() - inizio9,
   http: r9.http ?? null,
+  ...(r9.google ? { google: r9.google } : {}),
   ...(r9.errore ? { errore: r9.errore } : {}),
 };
 
@@ -79,7 +84,13 @@ const fine_testo = leggi(
   (p) => coord(p.legs?.[0]?.endLocation?.latLng),
 );
 
+const controllo = leggi(
+  await inAuto('Roma Termini', 'Piazza del Popolo, Roma', 'routes.duration'),
+  (p) => ({ duration: p.duration }),
+);
+
 console.log(JSON.stringify({
+  controllo,
   ordine,
   tempo_9_tappe_ms,
   fine_testo,

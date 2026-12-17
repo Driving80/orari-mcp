@@ -14,7 +14,13 @@ describe('partenza per arrivo: ora più tarda possibile', () => {
       nome: 'la durata a p2 cresce e non basta',
       durataAdesso: 24,
       risposte: { '2026-12-18T07:06:00.000Z': 15, '2026-12-18T07:15:00.000Z': 20 },
-      partenza: '2026-12-18T08:06:00+01:00', durata: 15, chiamate: 2,
+      partenza: '2026-12-18T08:10:00+01:00', durata: 20, chiamate: 2,
+    },
+    {
+      nome: 'd2 cresce di poco: p3 = arrivo - d2',
+      durataAdesso: 25,
+      risposte: { '2026-12-18T07:05:00.000Z': 15, '2026-12-18T07:15:00.000Z': 16 },
+      partenza: '2026-12-18T08:14:00+01:00', durata: 16, chiamate: 2,
     },
     {
       nome: 'd2 manca: tiene p1',

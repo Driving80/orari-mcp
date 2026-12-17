@@ -5,7 +5,9 @@ import { durataAuto } from '../fonti/google-durata';
 import { luogoDestinazione } from '../fonti/transitous-luogo';
 import { distanzaKm } from '../geo';
 import type { Ambiente, Coordinate, Fetch } from '../tipi';
+import { calcolaGiro } from './calcolo-giro';
 import { attribuzioneAuto, formattaAuto, linkMapsAuto, quandoLink } from './formato';
+import { cercaGiroAuto } from './giro';
 import { conMargine } from './margine';
 import { partenzaPerArrivo, scansionaPartenze } from './partenze';
 import { DISTANZA_CONTROLLO_KM, PARTENZE_SCANSIONE_MIN } from './tipi';
@@ -31,6 +33,7 @@ export async function cercaPercorsoAuto(
   r: RichiestaAuto, env: Pick<Ambiente, 'GOOGLE_MAPS_KEY'>, consuma: Consuma,
   fetchFn: Fetch = fetch, adesso: () => Date = () => new Date(),
 ): Promise<RispostaAuto> {
+  if (r.tappe?.length) return cercaGiroAuto(r, env, consuma, fetchFn, adesso, calcolaGiro);
   const orarioFuturo = r.partenza !== undefined && Date.parse(r.partenza) > adesso().getTime();
   const risposta: Omit<RispostaAuto, 'testo'> = {
     percorsi: [], partenze: [], partenza_per_arrivo: null, avvisi: [], pedaggi_controllati: false,

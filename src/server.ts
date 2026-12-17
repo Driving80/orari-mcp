@@ -31,7 +31,7 @@ export class OrariMCP extends McpAgent<Ambiente> {
       'percorso_auto',
       {
         description:
-          "Percorso in auto col traffico, con confronto fra percorsi, pedaggi e avvisi ZTL. Riporta il testo così com'è: non aggiungere strade, tempi o avvisi che non ci sono.",
+          "Percorso in auto col traffico, anche con tappe e soste (fino a 9), con confronto fra percorsi, pedaggi e avvisi ZTL. Riporta il testo così com'è: non aggiungere strade, tempi o avvisi che non ci sono.",
         inputSchema: schemaAuto.shape,
       },
       async (input) => {

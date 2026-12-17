@@ -15,8 +15,16 @@ Endpoint: `https://orari.drivingtech.it/mcp`
 In Claude Code, col plugin `viaggi`, gli ultimi due si chiamano `mcp__plugin_viaggi_orari__percorso_auto` e
 `mcp__plugin_viaggi_orari__parcheggi`.
 
-Il link di Google Maps apre il percorso partendo adesso: Google non prevede un parametro per l'orario, che va scelto
-nell'app («Parti alle» / «Arriva entro»).
+«Parti entro» lascia un margine: l'ora più tarda calcolata sul traffico previsto, anticipata di max(5 minuti, un
+quarto della durata), arrotondato in su. Esempio: per arrivare a Fiumicino alle 08:30 con 16 minuti di viaggio si
+dice «parti entro le 08:09» (il JSON porta `margine_min: 5`). Se col margine la partenza è già passata, «devi
+partire subito».
+
+Il link di Google Maps con un orario futuro (`partenza` o `arrivo_entro`) apre Maps già su «Parti alle» o «Arriva
+entro» quell'ora, con la forchetta di Google. Usa il segmento `data=` degli URL di Maps, che Google non documenta:
+se smette di funzionare, Maps apre il percorso partendo adesso. Senza orario, o con `evita`, il link apre il
+percorso partendo adesso. L'ora del link è quella scritta nell'orario chiesto: va mandata con l'offset del luogo
+(`+01:00` a Roma d'inverno), non in UTC.
 
 I luoghi (`origine`, `destinazione`, `vicino_a`) sono coordinate `{lat, lon}` o un testo da cercare. Le coordinate
 scritte dentro un testo, come `"{\"lat\":41.86,\"lon\":12.44}"` o `"41.86, 12.44"`, valgono come coordinate:

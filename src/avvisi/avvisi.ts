@@ -6,6 +6,10 @@ const PAESI_CON_VIGNETTA: Record<string, string> = {
   RO: 'Romania', SK: 'Slovacchia', SI: 'Slovenia', CH: 'Svizzera',
 };
 
+export function paeseConVignetta(codice: string): string | undefined {
+  return PAESI_CON_VIGNETTA[codice];
+}
+
 export function avvisiDestinazione(l: LuogoAvvisi): string[] {
   const avvisi: string[] = [];
   if (inZtl(l.punto)) avvisi.push('La destinazione è in una ZTL: controlla permessi e orari.');

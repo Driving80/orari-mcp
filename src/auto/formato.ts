@@ -1,7 +1,7 @@
 import { linkMaps } from '../formato';
 import type { Luogo } from '../tipi';
 import { SOGLIA_RISPARMIO_MIN, SOGLIA_RITARDO_MIN } from './tipi';
-import type { Evita, Partenza, PercorsoAuto, RispostaAuto } from './tipi';
+import type { Evita, Partenza, PercorsoAuto, RichiestaAuto, RispostaAuto } from './tipi';
 
 const EVITA_MAPS: Record<Evita, string> = { pedaggi: 'tolls', autostrade: 'highways', traghetti: 'ferries' };
 const FRA: Record<number, string> = { 30: "fra mezz'ora", 60: "fra un'ora", 90: "fra un'ora e mezza", 120: 'fra 2 ore' };
@@ -15,9 +15,32 @@ export function durataParlata(min: number): string {
   return resto === 0 ? inizio : `${inizio} e ${minuti(resto)}`;
 }
 
-export function linkMapsAuto(o: Luogo, d: Luogo, evita: Evita[]): string {
+export interface QuandoLink { tipo: 'parti' | 'arriva'; iso: string }
+
+const punto = (l: Luogo): string => (typeof l === 'string' ? encodeURIComponent(l) : `${l.lat},${l.lon}`);
+
+// Secondi Unix dell'orario da orologio scritto nell'ISO, ignorandone l'offset.
+function epocaDaOrario(iso: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(iso);
+  if (!m) return NaN;
+  const [, a, me, g, h, mi, s] = m;
+  return Date.UTC(Number(a), Number(me) - 1, Number(g), Number(h), Number(mi), Number(s ?? 0)) / 1000;
+}
+
+export function linkMapsAuto(o: Luogo, d: Luogo, evita: Evita[], quando?: QuandoLink): string {
+  if (quando && evita.length === 0) {
+    const t = quando.tipo === 'parti' ? 0 : 1;
+    return `https://www.google.com/maps/dir/${punto(o)}/${punto(d)}/data=!4m6!4m5!2m3!6e${t}!7e2!8j${epocaDaOrario(quando.iso)}!3e0`;
+  }
   const link = linkMaps(o, d).replace('travelmode=transit', 'travelmode=driving');
   return evita.length > 0 ? `${link}&avoid=${evita.map((e) => EVITA_MAPS[e]).join(',')}` : link;
+}
+
+export function quandoLink(r: Pick<RichiestaAuto, 'partenza' | 'arrivo_entro'>, adesso: Date): QuandoLink | undefined {
+  const futuro = (iso: string | undefined): iso is string => iso !== undefined && new Date(iso).getTime() > adesso.getTime();
+  if (futuro(r.arrivo_entro)) return { tipo: 'arriva', iso: r.arrivo_entro };
+  if (futuro(r.partenza)) return { tipo: 'parti', iso: r.partenza };
+  return undefined;
 }
 
 export function attribuzioneAuto(ztl: boolean): string {

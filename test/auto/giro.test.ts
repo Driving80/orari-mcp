@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cercaGiroAuto } from '../../src/auto/giro';
+import { AVVISO_A_PAGAMENTO } from '../../src/auto/tipi';
 import type {
   CalcolaGiro, EsitoCalcolo, Fascia, GiroCalcolato, Leg, OpzioniCalcolo, RichiestaAuto, Tappa,
 } from '../../src/auto/tipi';
@@ -237,6 +238,7 @@ describe('cercaGiroAuto', () => {
       descrizione: 'Via A',
       etichette: ['FUEL_EFFICIENT'],
       avvisi_google: ['Questo percorso include pedaggi.', 'Questo percorso prevede un tratto in autostrada.'],
+      avvisi_chiamate: [['Questo percorso include pedaggi.', 'Questo percorso prevede un tratto in autostrada.']],
     });
     const c = calcolaFinto([{ ok: true, giro: g }]);
     const r = await cercaGiroAuto(richiesta({ tappe }), env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola);
@@ -267,6 +269,67 @@ describe('cercaGiroAuto', () => {
     expect(r.percorsi).toEqual([]);
     expect(r.pedaggi_controllati).toBe(false);
     expect(r.testo).toContain(avvisi[0] ?? 'Nessun percorso in auto trovato.');
+  });
+
+  it('pedaggio: avvisi in chiamate diverse non danno pedaggio, sì avviso zona a pagamento', async () => {
+    const tappe: Tappa[] = [{ luogo: 'Colosseo, Roma', sosta_min: 0 }];
+    const P = 'Il percorso prevede il pagamento di pedaggi.';
+    const A = 'Questo percorso prevede un tratto in autostrada.';
+    const g = giro({
+      avvisi_google: [A, P],
+      avvisi_chiamate: [[A], [P]],
+    });
+    const c = calcolaFinto([{ ok: true, giro: g }]);
+    const r = await cercaGiroAuto(richiesta({ tappe }), env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola);
+    expect(r.percorsi[0]!.pedaggio?.presente).toBe(false);
+    expect(r.testo).not.toContain("C'è un pedaggio.");
+    expect(r.avvisi.filter((a) => a === AVVISO_A_PAGAMENTO)).toHaveLength(1);
+  });
+
+  it('pedaggio: pedaggio e autostrada nella stessa chiamata', async () => {
+    const tappe: Tappa[] = [{ luogo: 'Colosseo, Roma', sosta_min: 0 }];
+    const P = 'Il percorso prevede il pagamento di pedaggi.';
+    const A = 'Questo percorso prevede un tratto in autostrada.';
+    const g = giro({ avvisi_chiamate: [[], [P, A]] });
+    const c = calcolaFinto([{ ok: true, giro: g }]);
+    const r = await cercaGiroAuto(richiesta({ tappe }), env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola);
+    expect(r.percorsi[0]!.pedaggio?.presente).toBe(true);
+    expect(r.testo).toContain("C'è un pedaggio.");
+    expect(r.avvisi).not.toContain(AVVISO_A_PAGAMENTO);
+  });
+
+  it('zona a pagamento: due chiamate con solo pedaggio danno un solo avviso', async () => {
+    const tappe: Tappa[] = [{ luogo: 'Colosseo, Roma', sosta_min: 0 }];
+    const P = 'Il percorso prevede il pagamento di pedaggi.';
+    const g = giro({ avvisi_chiamate: [[P], [P]] });
+    const c = calcolaFinto([{ ok: true, giro: g }]);
+    const r = await cercaGiroAuto(richiesta({ tappe }), env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola);
+    expect(r.avvisi.filter((a) => a === AVVISO_A_PAGAMENTO)).toHaveLength(1);
+  });
+
+  it('zona a pagamento: avviso prima della frase del ripiego', async () => {
+    const tappe: Tappa[] = [{ luogo: 'Colosseo, Roma', sosta_min: 60 }];
+    const P = 'Il percorso prevede il pagamento di pedaggi.';
+    const g = giro({ avvisi_chiamate: [[P]], ripieghi: [1] });
+    const c = calcolaFinto([{ ok: true, giro: g }]);
+    const r = await cercaGiroAuto(richiesta({ tappe }), env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola);
+    expect(r.avvisi).toEqual([
+      AVVISO_A_PAGAMENTO,
+      'Dopo la sosta a Colosseo il traffico è stimato all\'ora di partenza.',
+    ]);
+  });
+
+  it('zona a pagamento: nessun avviso se la destinazione è in una ZTL nota', async () => {
+    const tappe: Tappa[] = [{ luogo: 'Colosseo, Roma', sosta_min: 0 }];
+    const P = 'Il percorso prevede il pagamento di pedaggi.';
+    const g = giro({ avvisi_chiamate: [[P]] });
+    const c = calcolaFinto([{ ok: true, giro: g }]);
+    const r = await cercaGiroAuto(
+      richiesta({ tappe, destinazione: { lat: 41.8992, lon: 12.4731 } }),
+      env, tetto().consuma, fetchFinto().fetchFn, ROMA, c.calcola,
+    );
+    expect(r.avvisi.some((a) => a.includes('ZTL'))).toBe(true);
+    expect(r.avvisi).not.toContain(AVVISO_A_PAGAMENTO);
   });
 
   it('cerca passa chiave e fetchFn a Google Routes', async () => {

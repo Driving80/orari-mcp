@@ -7,6 +7,7 @@ import { formattaGiro, linkMapsGiro, nomeTappa } from './formato-giro';
 import { conMargine } from './margine';
 import { componiOrari, offsetRoma } from './orari-giro';
 import { conOffset } from './partenze';
+import { AVVISO_A_PAGAMENTO } from './tipi';
 import type {
   CalcolaGiro, CercaGiro, Consuma, EsitoCalcolo, GiroCalcolato, Leg, OpzioniCalcolo, OrariGiro,
   Ordine, PartenzaPerArrivo, RichiestaAuto, RispostaAuto, TappaRisposta,
@@ -136,7 +137,9 @@ export async function cercaGiroAuto(
     descrizione: giro.descrizione,
     etichette: giro.etichette,
     avvisi_google: avvisiGoogle,
-    pedaggio: { presente: conAvvisoPedaggio(avvisiGoogle) && conAutostrada(avvisiGoogle) },
+    pedaggio: {
+      presente: giro.avvisi_chiamate.some((a) => conAvvisoPedaggio(a) && conAutostrada(a)),
+    },
   }];
   risposta.pedaggi_controllati = true;
   risposta.partenze = [];
@@ -179,6 +182,12 @@ export async function cercaGiroAuto(
   });
   const vicinoA = typeof r.origine === 'string' ? undefined : r.origine;
   const avvisi = await avvisiGiro(fermate, vicinoA, USER_AGENT, fetchFn);
+  if (
+    giro.avvisi_chiamate.some((a) => conAvvisoPedaggio(a) && !conAutostrada(a))
+    && !avvisi.some((a) => a.includes('ZTL'))
+  ) {
+    avvisi.push(AVVISO_A_PAGAMENTO);
+  }
   for (const posizione of giro.ripieghi) {
     const tappa = tappeRisposta[posizione - 1];
     if (tappa) avvisi.push(`Dopo la sosta a ${tappa.nome} il traffico è stimato all'ora di partenza.`);

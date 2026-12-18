@@ -48,7 +48,9 @@ export async function cercaPercorsoAuto(
   }
   const inizio = Date.now();
   // Senza TOLLS: in Italia tollInfo torna vuoto; il pedaggio si legge dagli avvisi di Google.
-  const esito = await cercaAuto(r, env.GOOGLE_MAPS_KEY, { pedaggi: false }, fetchFn);
+  // Google rifiuta un departureTime passato: una partenza non futura vale «adesso», quindi si chiede senza.
+  const esito = await cercaAuto(
+    orarioFuturo ? r : { ...r, partenza: undefined }, env.GOOGLE_MAPS_KEY, { pedaggi: false }, fetchFn);
   // Nei log mai luoghi, coordinate o testi.
   console.log(JSON.stringify({ fonte: 'google-auto', esito: esito.ok ? 'ok' : esito.motivo, ms: Date.now() - inizio }));
   if (!esito.ok) {
